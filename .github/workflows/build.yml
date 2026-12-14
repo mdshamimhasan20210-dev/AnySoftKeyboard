@@ -1,0 +1,22 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      TERM: dumb
+      GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-android-gradle
+      - name: Build debug APK
+        run: ./gradlew :ime:app:assembleDebug --no-daemon --stacktrace
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-apk
+          path: ime/app/build/outputs/apk/debug/*.apk
